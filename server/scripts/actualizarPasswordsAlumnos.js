@@ -1,27 +1,37 @@
-const sequelize = require('../config/database');
-const Alumnos = require('../models/Alumno');
-const { cifrarContraseña } = require('../utils/hashUtils');
+import sequelize from "../config/database.js";
+import Alumnos from "../models/Alumno.js";
+import { hash } from "bcrypt";
 
 async function actualizarPasswordsAlumno() {
   try {
     await sequelize.authenticate();
-    console.log('Conectado a la base de datos.');
+    console.log("Conectado a la base de datos.");
 
     const alumnos = await Alumnos.findAll();
+    let actualizados = 0;
 
     for (const alumno of alumnos) {
-      const hashed = await cifrarContraseña(alumno.dni); // usa el DNI como contraseña por defecto
-      alumno.password = hashed;
-      await alumno.save();
-      console.log(`Contraseña actualizada para ${alumno.dni}`);
+      if (!alumno.dni || !alumno.password) continue;
+
+      // No volver a cifrar una contraseña que ya tenga formato bcrypt.
+      if (/^\$2[aby]\$/.test(alumno.password)) continue;
+
+      alumno.password = await hash(
+        alumno.dni.trim().toUpperCase(),
+        10
+      );
+
+      await alumno.save({ fields: ["password"] });
+      actualizados++;
     }
 
-    console.log('Todas las contraseñas han sido actualizadas.');
-    process.exit(0);
+    console.log(`Contraseñas actualizadas: ${actualizados}`);
   } catch (error) {
-    console.error('Error al actualizar contraseñas:', error);
-    process.exit(1);
+    console.error("Error al actualizar contraseñas:", error);
+    process.exitCode = 1;
+  } finally {
+    await sequelize.close();
   }
 }
 
-actualizarPasswordsAlumno();
+await actualizarPasswordsAlumno();

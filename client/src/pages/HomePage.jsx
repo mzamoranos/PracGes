@@ -1,26 +1,50 @@
-import React from 'react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import logo from '../images/Logo.png';
-import './HomePage.css';
+import React from "react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import logo from "../images/Logo.png";
+import "./HomePage.css";
 
 const HomePage = () => {
   return (
-    <div className="page-layout">
+    <div className="home-page">
       <Navbar />
 
       <main className="home-main">
-        <img src={logo} alt="Gesprac" className="home-logo" />
+        <section className="home-hero">
+          <div className="home-copy">
+            <p className="home-eyebrow">Formación profesional dual</p>
+            <h1 className="home-title">Bienvenido a GesPrac</h1>
+            <p className="home-text">
+              Una forma más sencilla de gestionar las prácticas de empresa,
+              conectar a sus participantes y organizar la documentación,
+              la evaluación y el seguimiento.
+            </p>
+          </div>
 
-        <h1 className="home-title">
-          Bienvenido a GesPrac
-        </h1>
+          <div className="home-brand">
+            <img src={logo} alt="GesPrac" className="home-logo" />
+          </div>
+        </section>
 
-        <p className="home-text">
-          GesPrac surgió como una solución a la gestión de las prácticas de empresa que realizan
-          los alumnos de la nueva FP Dual, manejando toda la documentación, calificación y
-          comunicación entre el alumno, la empresa y el centro educativo.
-        </p>
+        <section className="home-audience" aria-label="Comunidad GesPrac">
+          <article className="home-audience-card">
+      
+            <h2>Alumnado</h2>
+            <p>Registra y consulta la actividad realizada durante las prácticas.</p>
+          </article>
+
+          <article className="home-audience-card">
+          
+            <h2>Empresas</h2>
+            <p>Colabora en el seguimiento y la formación del alumnado.</p>
+          </article>
+
+          <article className="home-audience-card">
+          
+            <h2>Centros educativos</h2>
+            <p>Coordina la comunicación y la evaluación de las prácticas.</p>
+          </article>
+        </section>
       </main>
 
       <Footer />

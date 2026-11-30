@@ -12,7 +12,7 @@ const sequelize = new Sequelize(database, user, String(password), {
   logging: false
 });
 
-// Test  de conexión a la base de datos
+//** Test  de conexión a la base de datos
 sequelize.authenticate()
   .then(() => {
     console.log('Conexión exitosa a la base de datos');

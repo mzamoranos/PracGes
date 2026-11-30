@@ -1,30 +1,35 @@
-const sequelize = require('../config/database').default;
-const { cifrarContraseña } = require('../utils/hashUtils');
-const Administradores = require('../models/Administrador').default;
-const { findAll } = Administradores;
+import sequelize from "../config/database.js";
+import Administradores from "../models/Administrador.js";
+import { hash } from "bcrypt";
 
 async function actualizarPasswordsAdmin() {
   try {
     await sequelize.authenticate();
-    //console.log('DB_PASSWORD:', process.env.DB_PASSWORD);
-    //console.log('tipo DB_PASSWORD:', typeof process.env.DB_PASSWORD);
-    console.log('Conectado a la base de datos.');
+    console.log("Conectado a la base de datos.");
 
-    const administradores = await findAll();
+    const administradores = await Administradores.findAll();
+    let actualizados = 0;
 
     for (const administrador of administradores) {
-      const hashed = await cifrarContraseña(administrador.dni); // usa el DNI como contraseña por defecto
-      administrador.password = hashed;
-      await administrador.save();
-      console.log(`Contraseña actualizada para ${administrador.dni}`);
+      const passwordActual = administrador.password;
+
+      if (!passwordActual) continue;
+
+      // Evita volver a cifrar contraseñas que ya usan bcrypt.
+      if (/^\$2[aby]\$/.test(passwordActual)) continue;
+
+      administrador.password = await hash(passwordActual, 10);
+      await administrador.save({ fields: ["password"] });
+      actualizados++;
     }
 
-    console.log('Todas las contraseñas han sido actualizadas.');
-    process.exit(0);
+    console.log(`Contraseñas actualizadas: ${actualizados}`);
   } catch (error) {
-    console.error('Error al actualizar contraseñas:', error);
-    process.exit(1);
+    console.error("Error al actualizar contraseñas:", error);
+    process.exitCode = 1;
+  } finally {
+    await sequelize.close();
   }
 }
 
-actualizarPasswordsAdmin();
+await actualizarPasswordsAdmin();

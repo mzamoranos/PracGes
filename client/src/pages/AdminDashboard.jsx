@@ -94,79 +94,176 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="page-layout">
-      <Navbar />
+  <div className="admin-page">
+    <Navbar />
 
-      <h2 className="page-title">Panel de Administrador</h2>
+    <main className="admin-main">
+      <header className="admin-hero">
+        <p className="admin-eyebrow">Administración</p>
+        <h1>Gestión de usuarios</h1>
+        <p>
+          Crea cuentas para alumnos, tutores profesores y tutores de empresa.
+        </p>
+      </header>
 
-      <main className="admin-main">
-        <section className="admin-panel">
-          <div className="admin-panel-header">
-            <h1>Alta de usuarios</h1>
-            <p>Registra alumnos, tutores profesores y tutores de empresa.</p>
+      <section className="admin-panel" aria-labelledby="admin-form-title">
+        <div className="admin-panel-header">
+          <div>
+            <p className="admin-eyebrow">Nuevo registro</p>
+            <h2 id="admin-form-title">Alta de usuario</h2>
+            <p>Completa los datos para crear una cuenta.</p>
+          </div>
+          <span className="admin-panel-mark" aria-hidden="true">
+            +
+          </span>
+        </div>
+
+        <form className="admin-form" onSubmit={handleSubmit}>
+          <div className="admin-field admin-field-full">
+            <label htmlFor="userType">Tipo de usuario</label>
+            <select
+              id="userType"
+              value={userType}
+              onChange={handleUserTypeChange}
+              className="admin-input"
+            >
+              {Object.entries(USER_TYPES).map(([value, config]) => (
+                <option key={value} value={value}>
+                  {config.label}
+                </option>
+              ))}
+            </select>
+            <p className="admin-help">
+              Selecciona el perfil que tendrá la nueva cuenta.
+            </p>
           </div>
 
-          <form className="admin-form" onSubmit={handleSubmit}>
-            <label>
-              Tipo de usuario
-              <select value={userType} onChange={handleUserTypeChange}>
-                {Object.entries(USER_TYPES).map(([value, config]) => (
-                  <option key={value} value={value}>{config.label}</option>
-                ))}
-              </select>
-            </label>
-
-            <div className="admin-form-grid">
-              <label>
-                DNI
-                <input name="dni" value={formData.dni} onChange={handleChange} required />
-              </label>
-
-              <label>
-                Nombre
-                <input name="nombre" value={formData.nombre} onChange={handleChange} required />
-              </label>
-
-              <label>
-                Apellidos
-                <input name="apellidos" value={formData.apellidos} onChange={handleChange} required />
-              </label>
-
-              <label>
-                Email
-                <input type="email" name="email" value={formData.email} onChange={handleChange} required />
-              </label>
-
-              <label>
-                Telefono
-                <input name="telefono" value={formData.telefono} onChange={handleChange} />
-              </label>
-
-              <label>
-                Contrasena inicial
-                <input type="password" name="password" value={formData.password} onChange={handleChange} required />
-              </label>
-
-              {userType === "tutor_empresa" && (
-                <label>
-                  NIF empresa
-                  <input name="nif" value={formData.nif} onChange={handleChange} />
-                </label>
-              )}
+          <div className="admin-form-grid">
+            <div className="admin-field">
+              <label htmlFor="dni">DNI</label>
+              <input
+                id="dni"
+                name="dni"
+                value={formData.dni}
+                onChange={handleChange}
+                autoCapitalize="characters"
+                maxLength={9}
+                required
+                className="admin-input"
+              />
             </div>
 
-            {status.message && <p className={`admin-status ${status.type}`}>{status.message}</p>}
+            <div className="admin-field">
+              <label htmlFor="nombre">Nombre</label>
+              <input
+                id="nombre"
+                name="nombre"
+                value={formData.nombre}
+                onChange={handleChange}
+                autoComplete="given-name"
+                required
+                className="admin-input"
+              />
+            </div>
 
-            <button type="submit" className="admin-submit" disabled={isSubmitting}>
-              {isSubmitting ? "Guardando..." : `Crear ${USER_TYPES[userType].label.toLowerCase()}`}
+            <div className="admin-field">
+              <label htmlFor="apellidos">Apellidos</label>
+              <input
+                id="apellidos"
+                name="apellidos"
+                value={formData.apellidos}
+                onChange={handleChange}
+                autoComplete="family-name"
+                required
+                className="admin-input"
+              />
+            </div>
+
+            <div className="admin-field">
+              <label htmlFor="email">Correo electrónico</label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="email"
+                required
+                className="admin-input"
+              />
+            </div>
+
+            <div className="admin-field">
+              <label htmlFor="telefono">Teléfono</label>
+              <input
+                id="telefono"
+                type="tel"
+                name="telefono"
+                value={formData.telefono}
+                onChange={handleChange}
+                autoComplete="tel"
+                className="admin-input"
+              />
+            </div>
+
+            <div className="admin-field">
+              <label htmlFor="password">Contraseña inicial</label>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                autoComplete="new-password"
+                required
+                className="admin-input"
+              />
+            </div>
+
+            {userType === "tutor_empresa" && (
+              <div className="admin-field admin-field-full">
+                <label htmlFor="nif">NIF de la empresa</label>
+                <input
+                  id="nif"
+                  name="nif"
+                  value={formData.nif}
+                  onChange={handleChange}
+                  autoCapitalize="characters"
+                  maxLength={9}
+                  className="admin-input"
+                />
+                <p className="admin-help">Campo opcional.</p>
+              </div>
+            )}
+          </div>
+
+          {status.message && (
+            <p
+              className={`admin-status ${status.type}`}
+              role={status.type === "error" ? "alert" : "status"}
+            >
+              {status.message}
+            </p>
+          )}
+
+          <div className="admin-form-actions">
+            <button
+              type="submit"
+              className="admin-submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Guardando..."
+                : `Crear ${USER_TYPES[userType].label.toLowerCase()}`}
             </button>
-          </form>
-        </section>
-      </main>
+          </div>
+        </form>
+      </section>
+    </main>
 
-      <Footer />
-    </div>
-  );
+    <Footer />
+  </div>
+);
 };
 
 export default AdminDashboard;

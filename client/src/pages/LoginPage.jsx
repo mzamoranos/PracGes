@@ -72,52 +72,93 @@ const LoginPage = () => {
   }
 
   return (
-    <div className="page-layout">
-      <Navbar />
+  <div className="login-page">
+    <Navbar />
 
-      <h2 className="page-title">Iniciar sesion</h2>
+    <main className="login-main">
+      <section className="login-intro">
+        <p className="login-eyebrow">Plataforma de prácticas</p>
+        <h1>Tu espacio de prácticas, en un solo lugar.</h1>
+        <p className="login-intro-text">
+          Accede a tu cuenta para consultar el panel y las herramientas
+          disponibles según tu perfil.
+        </p>
+      </section>
 
-      <main className="login-main">
-        <div className="login-card">
-          <form className="login-commitform" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="dni">Usuario</label>
-              <input
-                type="text"
-                id="dni"
-                value={dni}
-                onChange={(event) => setDni(event.target.value)}
-                placeholder="Introduce tu DNI"
-                autoComplete="username"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="password">Contrasena</label>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Introduce tu contrasena"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-
-            {error && <p className="form-error">{error}</p>}
-
-            <button type="submit" className="btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? "Entrando..." : "Entrar"}
-            </button>
-          </form>
+      <section className="login-card" aria-labelledby="login-title">
+        <div className="login-card-header">
+          
+          <p className="login-eyebrow">Bienvenido/a</p>
+          <h2 id="login-title">Iniciar sesión</h2>
+          <p>Introduce tus datos para continuar.</p>
         </div>
-      </main>
 
-      <Footer />
-    </div>
-  );
+        <form
+          className="login-form"
+          onSubmit={handleSubmit}
+          aria-busy={isSubmitting}
+        >
+          <div className="login-field">
+            <label htmlFor="dni">DNI</label>
+            <input
+              className="login-input"
+              type="text"
+              id="dni"
+              value={dni}
+              onChange={(event) => setDni(event.target.value.toUpperCase())}
+              placeholder="Ej.: 12345678A"
+              autoComplete="username"
+              autoCapitalize="characters"
+              maxLength={9}
+              required
+            />
+          </div>
+
+          <div className="login-field">
+            <label htmlFor="password">Contraseña</label>
+            <input
+              className="login-input"
+              type="password"
+              id="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Introduce tu contraseña"
+              autoComplete="current-password"
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="login-submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <span className="login-spinner" aria-hidden="true" />
+                Comprobando datos...
+              </>
+            ) : (
+              "Entrar"
+            )}
+          </button>
+        </form>
+
+        <p className="login-secure-note">
+          Tus credenciales se utilizan para acceder a tu cuenta.
+        </p>
+      </section>
+    </main>
+
+    <Footer />
+  </div>
+);
 };
 
 export default LoginPage;

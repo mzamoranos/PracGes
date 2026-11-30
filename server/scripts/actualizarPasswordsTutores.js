@@ -1,36 +1,42 @@
-const sequelize = require('../config/database');
-const TutorEmpresa = require('../models/TutorEmpresa');
-const TutorProfesor = require('../models/TutorProfesor');
-const { cifrarContraseña } = require('../utils/hashUtils');
+import sequelize from "../config/database.js";
+import TutorEmpresa from "../models/TutorEmpresa.js";
+import TutorProfesor from "../models/TutorProfesor.js";
+import { hash } from "bcrypt";
+
+const yaTieneFormatoBcrypt = (password) =>
+  /^\$2[aby]\$/.test(password || "");
+
+async function actualizarModelo(Modelo, descripcion) {
+  const tutores = await Modelo.findAll();
+  let actualizados = 0;
+
+  for (const tutor of tutores) {
+    if (!tutor.dni || !tutor.password) continue;
+    if (yaTieneFormatoBcrypt(tutor.password)) continue;
+
+    tutor.password = await hash(tutor.dni.trim().toUpperCase(), 10);
+    await tutor.save({ fields: ["password"] });
+    actualizados++;
+  }
+
+  console.log(`${descripcion}: ${actualizados} contraseñas actualizadas.`);
+}
 
 async function actualizarPasswordsTutores() {
   try {
     await sequelize.authenticate();
-    console.log('Conectado a la base de datos.');
+    console.log("Conectado a la base de datos.");
 
-    const tutoresEmpresa = await TutorEmpresa.findAll();
-    const tutoresProfesor = await TutorProfesor.findAll();
+    await actualizarModelo(TutorEmpresa, "Tutores de empresa");
+    await actualizarModelo(TutorProfesor, "Tutores profesores");
 
-    for (const tutor of tutoresEmpresa) {
-      const hashed = await cifrarContraseña(tutor.dni);
-      tutor.password = hashed;
-      await tutor.save();
-      console.log(`Contraseña actualizada para tutor de empresa ${tutor.dni}`);
-    }
-
-    for (const tutor of tutoresProfesor) {
-      const hashed = await cifrarContraseña(tutor.dni);
-      tutor.password = hashed;
-      await tutor.save();
-      console.log(`Contraseña actualizada para tutor de centro ${tutor.dni}`);
-    }
-
-    console.log('Todas las contraseñas de tutores han sido actualizadas.');
-    process.exit(0);
+    console.log("Proceso finalizado.");
   } catch (error) {
-    console.error('Error al actualizar contraseñas de tutores:', error);
-    process.exit(1);
+    console.error("Error al actualizar contraseñas de tutores:", error);
+    process.exitCode = 1;
+  } finally {
+    await sequelize.close();
   }
 }
 
-actualizarPasswordsTutores();
+await actualizarPasswordsTutores();
