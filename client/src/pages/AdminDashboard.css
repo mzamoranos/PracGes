@@ -266,6 +266,88 @@
   border-bottom: 0;
 }
 
+.admin-section-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0 0 1.25rem;
+  border: 1px solid #dce8d5;
+  border-radius: 0.85rem;
+  background: #edf4e8;
+  padding: 0.4rem;
+}
+
+.admin-section-switcher > button {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: transparent;
+  padding: 0.65rem 1rem;
+  color: #53634f;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-section-switcher > button:hover:not(.active) {
+  background: rgb(255 255 255 / 70%);
+  color: #396336;
+}
+
+.admin-section-switcher > button.active {
+  border-color: #487a43;
+  background: #487a43;
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(44 79 40 / 18%);
+}
+
+.admin-section-switcher > button:focus-visible {
+  outline: 3px solid rgb(120 171 79 / 40%);
+  outline-offset: 2px;
+}
+
+
+.admin-tab-count {
+  display: inline-grid;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #dcebcf;
+  padding-inline: 0.3rem;
+  color: #396336;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-section-switcher > button.active .admin-tab-count {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+.admin-tab-count {
+  display: inline-grid;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #dcebcf;
+  padding-inline: 0.3rem;
+  color: #396336;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-section-switcher > button.active .admin-tab-count {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+
 @media (max-width: 640px) {
   .admin-main {
     width: min(100% - 1.25rem, 1000px);
@@ -291,21 +373,50 @@
   margin: 0 0 1rem;
   border-bottom: 1px solid #dfe7da;
 }
+.admin-section-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0 0 1.25rem;
+  border: 1px solid #dce8d5;
+  border-radius: 0.85rem;
+  background: #edf4e8;
+  padding: 0.4rem;
+}
 
 .admin-section-switcher button {
-  border: 0;
-  border-bottom: 3px solid transparent;
+  min-height: 2.8rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
   background: transparent;
-  padding: 0.8rem 1rem;
-  color: #626b60;
+  padding: 0.65rem 1rem;
+  color: #53634f;
   font: inherit;
+  font-size: 0.92rem;
   font-weight: 650;
   cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+
+.admin-section-switcher button:hover:not(.active) {
+  background: rgb(255 255 255 / 65%);
+  color: #396336;
 }
 
 .admin-section-switcher button.active {
-  border-bottom-color: #78ab4f;
-  color: #396336;
+  border-color: #487a43;
+  background: #487a43;
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(44 79 40 / 18%);
+}
+
+.admin-section-switcher button:focus-visible {
+  outline: 3px solid rgb(120 171 79 / 40%);
+  outline-offset: 2px;
 }
 
 .admin-subheading {
@@ -358,4 +469,12 @@
 .admin-consulta-controls {
     padding: 1.25rem 1rem 0;
 }
+}
+
+@media (max-width: 480px) {
+  .admin-section-switcher  > button {
+    gap: 0.35rem;
+    padding-inline: 0.4rem;
+    font-size: 0.82rem;
+  }
 }

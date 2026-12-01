@@ -302,17 +302,18 @@ useEffect(() => {
 
       <main className="admin-main">
         <header className="admin-hero">
-          <h1>Gestión de datos</h1>
+          <h1>Gestión Base de datos</h1>
         </header>
 
-        <div className="admin-section-switcher" aria-label="Secciones de gestión">
+        <div className="admin-section-switcher" role="group" label="Secciones de gestión">
           <button
             type="button"
             aria-pressed={section === "cuentas"}
             className={section === "cuentas" ? "active" : ""}
             onClick={() => setSection("cuentas")}
           >
-            Cuentas
+            <span>Usuarios</span>
+           
           </button>
           <button
             type="button"
@@ -320,7 +321,8 @@ useEffect(() => {
             className={section === "empresas" ? "active" : ""}
             onClick={() => setSection("empresas")}
           >
-            Empresas ({empresas.length})
+            <span>Empresas</span>
+          
           </button>
           <button
             type="button"
@@ -329,7 +331,8 @@ useEffect(() => {
             onClick={() => { setSection("consulta");
             setConsultaFilter(""); }}
           >
-            Consulta
+            <span>Consulta</span>
+           
           </button>
         </div>
 
@@ -584,7 +587,7 @@ useEffect(() => {
                   className="admin-submit"
                   disabled={isCreatingEmpresa}
                 >
-                  {isCreatingEmpresa ? "Guardando..." : "Guardar empresa"}
+                  {isCreatingEmpresa ? "Guardando..." : "Guardar nueva empresa"}
                 </button>
               </div>
             </form>
