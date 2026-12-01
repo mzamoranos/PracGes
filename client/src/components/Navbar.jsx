@@ -1,153 +1,184 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import logo from '../images/Logo.png';
-import { clearAuthSession, getAuthToken, getStoredRole } from '../utils/auth.jsx';
-import './Navbar.css';
+import { useEffect, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import logo from "../images/Logo.png";
+import { clearAuthSession, getAuthToken, getStoredRole } from "../utils/auth";
+import "./Navbar.css";
 
-const PRIVATE_ROLES = ['administrador', 'alumno', 'tutor_profesor', 'tutor_empresa'];
+const ROLES = ["administrador", "alumno", "tutor_profesor", "tutor_empresa"];
 
-const dashboardRoutes = {
-  administrador: '/admin/dashboard',
-  alumno: '/alumno/dashboard',
-  tutor_profesor: '/profesor/dashboard',
-  tutor_empresa: '/empresa/dashboard',
-};
+const diarioMenu = (puedeRegistrar) => ({
+  label: "Diario",
+  children: [
+    { label: "Consultar diario", to: "/diario" },
+    ...(puedeRegistrar
+      ? [{ label: "Registrar actividad", to: "/diario/registrar" }]
+      : []),
+  ],
+});
 
-const dashboardLabels = {
-  administrador: 'Panel admin',
-  alumno: 'Panel alumno',
-  tutor_profesor: 'Panel profesor',
-  tutor_empresa: 'Panel empresa',
+const ROLE_MENU = {
+  administrador: [
+    { label: "Panel de administración", to: "/admin/dashboard" },
+    { label: "Plan formativo", to: "/plan-formativo" },
+    diarioMenu(false),
+  ],
+  alumno: [
+    { label: "Mi panel", to: "/alumno/dashboard" },
+    { label: "Plan formativo", to: "/plan-formativo" },
+    diarioMenu(true),
+  ],
+  tutor_profesor: [
+    { label: "Panel del profesor", to: "/profesor/dashboard" },
+    { label: "Plan formativo", to: "/plan-formativo" },
+    diarioMenu(false),
+  ],
+  tutor_empresa: [
+    { label: "Panel de empresa", to: "/empresa/dashboard" },
+    { label: "Plan formativo", to: "/plan-formativo" },
+    diarioMenu(false),
+  ],
 };
 
 const Navbar = () => {
-  const [open, setOpen] = useState(false);
-  const [dropdownPlanOpen, setDropdownPlanOpen] = useState(false);
-  const [dropdownDiarioOpen, setDropdownDiarioOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   const token = getAuthToken();
-  const rol = getStoredRole();
-  const isLoggedIn = Boolean(token && PRIVATE_ROLES.includes(rol));
-  const isAdmin = rol === 'administrador';
-  const dashboardRoute = dashboardRoutes[rol];
-  const dashboardLabel = dashboardLabels[rol];
+  const role = getStoredRole();
+  const isLoggedIn = Boolean(token && ROLES.includes(role));
 
-  function closeMobileMenu() {
-    setOpen(false);
-  }
+  const publicItems = [
+    { label: "Inicio", to: "/" },
+    { label: "Normativa", to: "/normativa" },
+  ];
+
+  const menuItems = [
+    ...publicItems,
+    ...(isLoggedIn
+      ? ROLE_MENU[role] || []
+      : [{ label: "Iniciar sesión", to: "/login" }]),
+  ];
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   function handleLogout() {
     clearAuthSession();
-    setOpen(false);
-    navigate('/login');
+    setMobileOpen(false);
+    navigate("/login", { replace: true });
   }
 
-  const privateLinks = isLoggedIn && (
-    <>
-      {dashboardRoute && <Link to={dashboardRoute}>{dashboardLabel}</Link>}
-      {isAdmin && <Link to="/admin/dashboard">Gestión usuarios</Link>}
+  function renderItems(items, mobile = false) {
+    return items.map((item) => {
+      if (item.children) {
+        const childIsActive = item.children.some(
+          (child) => location.pathname === child.to
+        );
 
-      <div
-        className="dropdown"
-        onMouseEnter={() => setDropdownPlanOpen(true)}
-        onMouseLeave={() => setDropdownPlanOpen(false)}
-      >
-        <button type="button">Plan Formativo</button>
-        {dropdownPlanOpen && (
-          <div className="dropdown-menu">
-            <Link to="/plan-formativo">Planes formativos</Link>
-          </div>
-        )}
-      </div>
+        return (
+          <details
+            key={item.label}
+            className={`navbar-dropdown${childIsActive ? " is-active" : ""}`}
+          >
+            <summary>{item.label}</summary>
+            <div className="navbar-dropdown-menu">
+              {item.children.map((child) => (
+                <NavLink
+                  key={child.to}
+                  to={child.to}
+                  end
+                  onClick={mobile ? () => setMobileOpen(false) : undefined}
+                >
+                  {child.label}
+                </NavLink>
+              ))}
+            </div>
+          </details>
+        );
+      }
 
-      <div
-        className="dropdown"
-        onMouseEnter={() => setDropdownDiarioOpen(true)}
-        onMouseLeave={() => setDropdownDiarioOpen(false)}
-      >
-        <button type="button">Diario</button>
-        {dropdownDiarioOpen && (
-          <div className="dropdown-menu">
-            <Link to="/diario">Ver diario</Link>
-            <Link to="/diario/registrar">Registrar actividades</Link>
-          </div>
-        )}
-      </div>
-
-      <button type="button" id="logout-button" onClick={handleLogout}>
-        Cerrar sesión
-      </button>
-    </>
-  );
-
-  const mobilePrivateLinks = isLoggedIn && (
-    <>
-      {dashboardRoute && (
-        <Link to={dashboardRoute} onClick={closeMobileMenu}>
-          {dashboardLabel}
-        </Link>
-      )}
-      {isAdmin && <Link to="/admin/dashboard" id="admin-dashboard-link" onClick={closeMobileMenu}>Gestion usuarios</Link>}
-
-      <div className="mobile-section">
-        <strong>Plan Formativo</strong>
-        <Link to="/plan-formativo" onClick={closeMobileMenu}>Planes formativos</Link>
-      </div>
-
-      <div className="mobile-section">
-        <strong>Diario</strong>
-        <Link to="/diario" onClick={closeMobileMenu}>Ver diario</Link>
-        <Link to="/diario/registrar" onClick={closeMobileMenu}>Registrar actividades</Link>
-      </div>
-
-      <button type="button" className="mobile-logout" onClick={handleLogout}>Cerrar sesión</button>
-    </>
-  );
+      return (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.to === "/"}
+          onClick={mobile ? () => setMobileOpen(false) : undefined}
+          className={({ isActive }) => (isActive ? "is-active" : undefined)}
+        >
+          {item.label}
+        </NavLink>
+      );
+    });
+  }
 
   return (
     <>
-      <nav className="navbar">
+      <nav className="navbar" aria-label="Navegación principal">
         <div className="navbar-container">
-          <img src={logo} alt="Logo" className="navbar-logo" />
+          <NavLink to="/" className="navbar-brand" aria-label="GesPrac, inicio">
+            <img src={logo} alt="" className="navbar-logo" />
+            <span className="navbar-title">Gestión de Prácticas</span>
+          </NavLink>
 
-          <div className="navbar-title">Gestión de Prácticas</div>
+          <div className="navbar-links">
+            {renderItems(menuItems)}
 
-          <button type="button" id="navbar-toggle" className="navbar-toggle" onClick={() => setOpen(!open)}>
-            ☰
-          </button>
-
-          <div className="navbar-links" key={location.pathname}>
-            <Link to="/">Inicio</Link>
-            <Link to="/normativa">Normativa</Link>
-
-            {!isLoggedIn && <Link to="/login">Login</Link>}
-
-            {privateLinks}
+            {isLoggedIn && (
+              <button
+                type="button"
+                className="navbar-logout"
+                onClick={handleLogout}
+              >
+                Cerrar sesión
+              </button>
+            )}
           </div>
+
+          <button
+            type="button"
+            className="navbar-toggle"
+            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileOpen((current) => !current)}
+          >
+            {mobileOpen ? "✕" : "☰"}
+          </button>
         </div>
       </nav>
 
-      {open && (
-        <div className="mobile-menu">
-          <div className="mobile-header">
-            <img src={logo} alt="Logo" className="navbar-logo" />
-            <button type="button" onClick={closeMobileMenu}>✕</button>
+      {mobileOpen && (
+        <div className="mobile-menu" id="mobile-navigation">
+          <div className="mobile-menu-header">
+            <span>Navegación</span>
+            <button
+              type="button"
+              aria-label="Cerrar menú"
+              onClick={() => setMobileOpen(false)}
+            >
+              ✕
+            </button>
           </div>
 
-          <nav className="mobile-links">
-            <Link to="/" onClick={closeMobileMenu}>Inicio</Link>
-            <Link to="/normativa" onClick={closeMobileMenu}>Normativa</Link>
+          <nav className="mobile-links" aria-label="Navegación móvil">
+            {renderItems(menuItems, true)}
 
-            {!isLoggedIn && <Link to="/login" id="login-link" onClick={closeMobileMenu}>Login</Link>}
-
-            {mobilePrivateLinks}
+            {isLoggedIn && (
+              <button
+                type="button"
+                className="mobile-logout"
+                onClick={handleLogout}
+              >
+                Cerrar sesión
+              </button>
+            )}
           </nav>
         </div>
       )}
     </>
   );
 };
-export default Navbar;  
 
+export default Navbar;

@@ -25,6 +25,10 @@ app.use('/api/empresa', empresaRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/diario', authRoutes); // Add diario routes
 
+app.use((req, res) => {
+    res.status(404).send('Ruta no encontrada');
+});
+
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(500).send('Algo salió mal!');
@@ -33,8 +37,6 @@ app.use((err, req, res, next) => {
 app.listen(port, () => {
     console.log(`Server is running on http://localhost:${port}`);
 });
-// Add a default route for handling undefined routes
-app.use((req, res) => {
-    res.status(404).send('Ruta no encontrada');
-});
+
+
 

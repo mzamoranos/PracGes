@@ -27,6 +27,7 @@ const TutorEmpresa = sequelize.define('TutorEmpresa', {
     },
     nif: { 
       type: DataTypes.STRING(9), 
+      //allowNull: false,
       references: { 
          model: 'empresas', 
          key: 'nif' 

@@ -2,11 +2,15 @@ import { hash } from 'bcrypt';
 import Alumnos from '../models/Alumno.js';
 import TutoresProfesores from '../models/TutorProfesor.js';
 import TutoresEmpresas from '../models/TutorEmpresa.js';
+import Empresa from '../models/Empresa.js';
 
 const SALT_ROUNDS = 10;
 
 function normalizeDni(dni) {
   return String(dni || '').trim().toUpperCase();
+}
+function normalizeNif(nif) {
+  return String(nif || '').trim().toUpperCase();
 }
 
 function buildRequiredError(fields, body) {
@@ -44,10 +48,13 @@ async function createUser(req, res, model, requiredFields, extraFields = []) {
     };
 
     extraFields.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        payload[field] = req.body[field];
-      }
-    });
+  if (req.body[field] !== undefined) {
+    payload[field] =
+      field === 'nif'
+        ? normalizeNif(req.body[field])
+        : req.body[field];
+  }
+});
 
     const user = await model.create(payload);
     return res.status(201).json(sanitizeUser(user));
@@ -88,7 +95,7 @@ function createTutorEmpresa(req, res) {
     req,
     res,
     TutoresEmpresas,
-    ['dni', 'nombre', 'apellidos', 'email', 'password'],
+    ['dni', 'nombre', 'apellidos', 'email', 'password', 'nif'],
     ['nif']
   );
 }
@@ -105,10 +112,64 @@ function listTutoresEmpresas(req, res) {
   return listUsers(req, res, TutoresEmpresas);
 }
 
+async function listEmpresas(req, res) {
+  try {
+    const empresas = await Empresa.findAll({
+      order: [['nombre', 'ASC']],
+    });
+
+    return res.status(200).json(empresas);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: 'Error al obtener las empresas',
+    });
+  }
+}
+
+async function createEmpresa(req, res) {
+  try {
+    const nif = String(req.body.nif || '').trim().toUpperCase();
+    const nombre = String(req.body.nombre || '').trim();
+    const direccion = String(req.body.direccion || '').trim();
+    const telefono = String(req.body.telefono || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+
+    if (!nif || !nombre || !email) {
+      return res.status(400).json({
+        message: 'El NIF, el nombre y el email son obligatorios',
+      });
+    }
+
+    const empresa = await Empresa.create({
+      nif,
+      nombre,
+      direccion: direccion || null,
+      telefono: telefono || null,
+      email,
+    });
+
+    return res.status(201).json(empresa);
+  } catch (error) {
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({
+        message: 'Ya existe una empresa con ese NIF o email',
+      });
+    }
+
+    console.error(error);
+    return res.status(500).json({
+      message: 'Error al crear la empresa',
+    });
+  }
+}
+
 export {
   createAlumno,
   createTutorProfesor,
   createTutorEmpresa,
+  listEmpresas,
+  createEmpresa,
   listAlumnos,
   listTutoresProfesores,
   listTutoresEmpresas,

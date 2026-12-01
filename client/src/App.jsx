@@ -34,9 +34,9 @@ const App = () => {
           <Route path="/plan-formativo/:id/visualizar" element={<ProtectedRoute rolesPermitidos={AUTHENTICATED_ROLES}><PlanFormativoVisualizar /></ProtectedRoute>} />
          {/* error <Route path="/plan-formativo/:id/resultados" element={<ProtectedRoute rolesPermitidos={AUTHENTICATED_ROLES}><ResultadosAprendizaje /></ProtectedRoute>} /> */}
          
-          <Route path="/diario/registrar" element={<ProtectedRoute rolesPermitidos={AUTHENTICATED_ROLES}><RegistrarDiario /></ProtectedRoute>} />
+          <Route path="/diario/registrar" element={<ProtectedRoute rolPermitido="alumno"><RegistrarDiario /></ProtectedRoute>} />
           <Route path="/diario/:id" element={<ProtectedRoute rolesPermitidos={AUTHENTICATED_ROLES}><VerDiario /></ProtectedRoute>} />
-          {/* Agrega mas rutas segun sea necesario */}
+          {/* se han de agregar mas rutas segun sea necesario */}
         </Routes>
       </div>
     </Router>

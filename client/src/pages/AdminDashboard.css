@@ -199,6 +199,73 @@
   opacity: 0.7;
 }
 
+.admin-consulta-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) minmax(240px, 1.3fr);
+  gap: 1.25rem;
+  padding: 1.75rem 1.5rem 0;
+}
+
+
+.admin-company-list {
+  padding: 1.75rem;
+}
+
+.admin-company-list .admin-subheading {
+  margin-bottom: 1rem;
+}
+
+.admin-table-scroll {
+  overflow-x: auto;
+  margin-top: 1.1rem;
+  border: 1px solid #e1e8dc;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.admin-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.8rem 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.admin-table th {
+  background: #f0f6eb;
+  color: #396336;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  color: #44403c;
+  vertical-align: top;
+}
+
+.admin-table th + th,
+.admin-table td + td {
+  border-left: 1px solid #edf0ea;
+}
+
+.admin-table tbody tr:nth-child(even) {
+  background: #fafcf9;
+}
+
+.admin-table tbody tr:hover {
+  background: #f2f7ee;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 @media (max-width: 640px) {
   .admin-main {
     width: min(100% - 1.25rem, 1000px);
@@ -217,4 +284,78 @@
   .admin-submit {
     width: 100%;
   }
+
+  .admin-section-switcher {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid #dfe7da;
+}
+
+.admin-section-switcher button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  padding: 0.8rem 1rem;
+  color: #626b60;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-section-switcher button.active {
+  border-bottom-color: #78ab4f;
+  color: #396336;
+}
+
+.admin-subheading {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #263b2c;
+  font-size: 1rem;
+}
+
+.admin-company-list {
+    padding: 1rem 0.8rem;
+  }
+
+.admin-table-scroll {
+  overflow-x: auto;
+  margin-top: 0.6rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+  border-bottom: 1px solid #e8ece5;
+  padding: 0.8rem 1rem;
+  font-size: 0.8rem;
+}
+
+.admin-table th {
+  background: #f7faf5;
+  color: #487a43;
+  font-weight: 700;
+}
+
+.admin-table td {
+  color: #44403c;
+}
+
+.admin-empty {
+  border: 1px dashed #cbdcc1;
+  border-radius: 0.65rem;
+  background: #f7faf5;
+  padding: 1rem;
+  color: #626b60;
+}
+
+.admin-consulta-controls {
+    padding: 1.25rem 1rem 0;
+}
 }
