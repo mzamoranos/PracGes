@@ -5,7 +5,6 @@ import TutoresEmpresas from '../models/TutorEmpresa.js';
 import Empresa from '../models/Empresa.js';
 
 const SALT_ROUNDS = 10;
-
 function normalizeDni(dni) {
   return String(dni || '').trim().toUpperCase();
 }
@@ -15,11 +14,9 @@ function normalizeNif(nif) {
 
 function buildRequiredError(fields, body) {
   const missingFields = fields.filter((field) => !body[field]);
-
   if (missingFields.length) {
     return `Faltan campos obligatorios: ${missingFields.join(', ')}`;
   }
-
   return null;
 }
 
