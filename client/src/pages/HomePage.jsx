@@ -16,8 +16,8 @@ const HomePage = () => {
             <h1 className="home-title">Bienvenido a GesPrac</h1>
             <p className="home-text">
               Una forma más sencilla de gestionar las prácticas de empresa,
-              conectar a sus participantes y organizar la documentación,
-              la evaluación y el seguimiento.
+              conectar alumnos - empresa - centro educativo y organizar la documentación,
+              evaluación y el seguimiento.
             </p>
           </div>
 
